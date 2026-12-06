@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!--
+  NiagaTalk - Prototaip bantuan komunikasi jual beli (Melayu - Mandarin)
+  SBLKK4013 Computational Linguistics | Tugasan 2
+  Teknologi: HTML, CSS, JavaScript (satu fail, tiada pelayan atau pemasangan)
+
+  Struktur kod:
+  1. <style>   : reka bentuk antara muka (token warna, tema gelap, kad, navigasi)
+  2. const P   : pangkalan frasa [kategori, penutur, BM, Mandarin, pinyin]
+  3. nz/money  : algoritma menukar nombor dan harga RM kepada teks Mandarin
+  4. say()     : teks-ke-ucapan (Web Speech API, zh-CN)
+  5. tr()      : padanan kata kunci untuk skrin Terjemah (NLP asas)
+  6. V{}       : paparan setiap skrin (Frasa, Harga, Terjemah, Tetapan)
+  7. click/input listener : pengendali interaksi pengguna
+
+  Cara guna: klik dua kali fail ini, buka dengan Chrome atau Edge.
+-->
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>NiagaTalk – Prototaip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f0ff;--card:#fff;--ink:#241a3d;--mute:#6d6488;--v:#5b3fd0;--vs:#ebe5ff;--lamp:#f2a93b;--line:#e3dcf7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15102a;--card:#211a3d;--ink:#efeaff;--mute:#a69fc4;--v:#8f78ff;--vs:#302756;--line:#362d5c}}
+:root[data-theme="dark"]{--bg:#15102a;--card:#211a3d;--ink:#efeaff;--mute:#a69fc4;--v:#8f78ff;--vs:#302756;--line:#362d5c}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;display:grid;place-items:center}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.app{width:100%;height:100%;max-width:420px;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
+@media(min-width:600px){.app{height:min(820px,94vh);border-radius:36px;border:8px solid var(--ink)}}
+header{padding:14px 18px 0}
+.brand{font:800 26px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.5px}
+.brand i{font-style:normal;color:var(--v)}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 12px}
+.awning{height:12px;background:repeating-linear-gradient(90deg,var(--v) 0 22px,var(--lamp) 22px 44px);border-radius:0 0 12px 12px}
+main{flex:1;overflow:auto;padding:14px 16px 16px}
+h2{font:800 20px "Bricolage Grotesque",sans-serif;margin:0 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
+.seg{display:flex;background:var(--vs);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0002}
+input[type=search],input[type=number],textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+textarea{min-height:96px;resize:none}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tag{font-size:12px;border-radius:99px;padding:3px 10px;background:var(--vs)}
+.tag.c{background:var(--lamp);color:#3a2600}
+.st{border:0;background:none;font-size:22px;color:var(--lamp);line-height:1}
+.zh{font:700 26px/1.3 "Noto Sans SC",sans-serif}
+.py{color:var(--v);font-size:14px;margin-top:2px}
+.bm{color:var(--mute);margin-top:6px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts button,.btn{flex:1;border:0;border-radius:12px;padding:10px;background:var(--vs);font-weight:600}
+.btn{background:var(--v);color:#fff;width:100%;padding:13px;margin-bottom:10px}
+.big{font:800 40px "Bricolage Grotesque",sans-serif}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 6px calc(6px)}
+nav button{flex:1;border:0;background:none;padding:6px 0;font-size:12px;color:var(--mute);border-radius:12px}
+nav button span{display:block;font-size:20px}
+nav button[aria-current=page]{color:var(--v);font-weight:600;background:var(--vs)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw{width:46px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-pressed=true]{background:var(--v)}
+.sw[aria-pressed=true]::after{left:21px}
+.ov{position:absolute;inset:0;background:var(--v);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:28px;z-index:5;text-align:center}
+.ov[hidden]{display:none}
+.ov .zh{font-size:44px}.ov.lg .zh{font-size:60px}
+.ov .py{color:#ffe3b0;font-size:18px;margin-top:10px}
+.ov .bm{color:#e6defc;font-size:18px;margin-top:18px}
+.ov .acts{margin-top:30px}.ov .acts button{background:#fff;color:#241a3d}
+.toast{position:absolute;left:16px;right:16px;bottom:80px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;z-index:9}
+.note{font-size:13px;color:var(--mute);margin:4px 0 12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Niaga<i>Talk</i></div>
+    <div class="sub">Bantuan komunikasi peniaga Changlun &amp; UUM dengan pelanggan Mandarin</div>
+    <div class="awning"></div>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div class="ov" id="ov" hidden>
+    <div class="zh" id="ozh"></div><div class="py" id="opy"></div><div class="bm" id="obm"></div>
+    <div class="acts"><button data-a="osay">🔊 Bunyikan</button><button data-a="oclose">Tutup</button></div>
+  </div>
+</div>
+<script>
+// [kategori, penutur (p=peniaga, c=pelanggan), BM, Mandarin, pinyin]
+const P=[
+["Harga","c","Berapa harga ini?","这个多少钱？","zhège duōshao qián?"],
+["Harga","p","Semuanya RM5.","一共是五令吉。","yígòng shì wǔ lìngjí."],
+["Harga","c","Boleh kurang sikit?","能便宜一点吗？","néng piányi yìdiǎn ma?"],
+["Harga","p","Harga tetap, maaf ya.","价钱是固定的，不好意思。","jiàqián shì gùdìng de, bù hǎoyìsi."],
+["Harga","p","Beli dua, saya beri diskaun.","买两个，我给您打折。","mǎi liǎng gè, wǒ gěi nín dǎzhé."],
+["Pesan","c","Saya mahu ini.","我要这个。","wǒ yào zhège."],
+["Pesan","p","Makan sini atau bungkus?","在这里吃还是打包？","zài zhèlǐ chī háishi dǎbāo?"],
+["Pesan","p","Nak pedas atau tidak?","要辣还是不辣？","yào là háishi bú là?"],
+["Pesan","p","Sila tunggu sebentar.","请稍等。","qǐng shāo děng."],
+["Pesan","c","Ada saiz lain?","有其他尺码吗？","yǒu qítā chǐmǎ ma?"],
+["Halal","p","Semua makanan di sini halal.","这里的食物都是清真的。","zhèlǐ de shíwù dōu shì qīngzhēn de."],
+["Halal","p","Tiada daging babi.","没有猪肉。","méiyǒu zhūròu."],
+["Halal","p","Ada kacang di dalamnya.","里面有花生。","lǐmiàn yǒu huāshēng."],
+["Halal","c","Saya alah kacang.","我对花生过敏。","wǒ duì huāshēng guòmǐn."],
+["Bayar","c","Boleh bayar guna kad atau QR?","可以刷卡或扫码吗？","kěyǐ shuā kǎ huò sǎomǎ ma?"],
+["Bayar","p","Kami terima tunai sahaja.","我们只收现金。","wǒmen zhǐ shōu xiànjīn."],
+["Bayar","p","Ini baki anda.","这是找您的钱。","zhè shì zhǎo nín de qián."],
+["Bayar","p","Terima kasih, datang lagi!","谢谢，欢迎再来！","xièxie, huānyíng zài lái!"],
+["Lain","c","Di mana tandas?","洗手间在哪里？","xǐshǒujiān zài nǎlǐ?"],
+["Lain","p","Baju siap dibasuh esok petang.","衣服明天下午洗好。","yīfu míngtiān xiàwǔ xǐ hǎo."]
+];
+const CATS=["Semua","★ Kegemaran","Harga","Pesan","Halal","Bayar","Lain"];
+const S={tab:"frasa",cat:"Semua",role:"all",q:"",fav:[],py:true,auto:false,big:false,res:null,cur:{}};
+try{const s=JSON.parse(localStorage.getItem("nt")||"{}");Object.assign(S,s)}catch(e){}
+const sv=()=>{try{localStorage.setItem("nt",JSON.stringify({fav:S.fav,py:S.py,auto:S.auto,big:S.big}))}catch(e){}};
+const $=id=>document.getElementById(id);
+let tt;
+function toast(m){let t=document.querySelector(".toast");if(t)t.remove();t=document.createElement("div");t.className="toast";t.textContent=m;document.querySelector(".app").appendChild(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),2200)}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Audio tidak disokong pada peranti ini")}}
+function show(zh,py,bm){$("ozh").textContent=zh;$("opy").textContent=S.py?py:"";$("obm").textContent=bm;$("ov").className="ov"+(S.big?" lg":"");$("ov").hidden=false;if(S.auto)say(zh)}
+// nombor → Mandarin
+function nz(n){const d="零一二三四五六七八九",u=["","十","百","千"],str=String(n);let s="",z=false;for(let i=0;i<str.length;i++){const v=+str[i],p=str.length-1-i;if(!v){z=true}else{if(z&&s)s+="零";z=false;if(!(v===1&&p===1&&i===0))s+=d[v];s+=u[p]}}return s||"零"}
+function money(v){const c=Math.round(v*100),r=Math.floor(c/100),s=c%100;let o="";if(r)o+=(r===2?"两":nz(r))+"令吉";if(s)o+=((r&&s<10)?"零":"")+nz(s)+"仙";return o||"零令吉"}
+const rm=v=>"RM"+v.toFixed(2);
+function card(i){const p=P[i];return `<article class="card"><div class="top"><span class="tag ${p[1]}">${p[1]=="p"?"Peniaga cakap":"Pelanggan cakap"}</span><button class="st" data-a="fav" data-i="${i}" aria-label="Kegemaran">${S.fav.includes(i)?"★":"☆"}</button></div><div class="zh">${p[3]}</div>${S.py?`<div class="py">${p[4]}</div>`:""}<div class="bm">${p[2]}</div><div class="acts"><button data-a="say" data-i="${i}">🔊 Dengar</button><button data-a="show" data-i="${i}">📱 Tunjuk</button></div></article>`}
+function list(){const q=S.q.toLowerCase();const r=P.map((p,i)=>i).filter(i=>{const p=P[i];return(S.cat=="Semua"||(S.cat[0]=="★"?S.fav.includes(i):p[0]==S.cat))&&(S.role=="all"||p[1]==S.role)&&(!q||p[2].toLowerCase().includes(q)||p[3].includes(q))});return r.length?r.map(card).join(""):`<p class="note">Tiada frasa. ${S.cat[0]=="★"?"Tekan ☆ pada frasa untuk simpan.":"Cuba kata kunci lain."}</p>`}
+const V={
+frasa(){return `<div class="seg" role="group" aria-label="Penutur">${[["all","Semua"],["p","Saya peniaga"],["c","Pelanggan"]].map(r=>`<button data-a="role" data-v="${r[0]}" aria-pressed="${S.role==r[0]}">${r[1]}</button>`).join("")}</div><input type="search" id="q" placeholder="Cari frasa…" value="${S.q}" aria-label="Cari frasa"><div class="chips">${CATS.map(c=>`<button class="chip" data-a="cat" data-v="${c}" aria-pressed="${S.cat==c}">${c}</button>`).join("")}</div><div id="list">${list()}</div>`},
+harga(){return `<h2>Kira harga</h2><p class="note">Taip jumlah, terus dapat sebutan Mandarin untuk ditunjuk atau didengar pelanggan.</p><label for="tot">Jumlah belian (RM)</label><input type="number" id="tot" inputmode="decimal" step="0.05" min="0" max="9999" placeholder="3.50"><label for="paid">Pelanggan bagi (RM)</label><input type="number" id="paid" inputmode="decimal" step="0.05" min="0" placeholder="10"><div class="chips">${[1,5,10,20,50,100].map(v=>`<button class="chip" data-a="paid" data-v="${v}">RM${v}</button>`).join("")}</div><div id="res"></div>`},
+terjemah(){return `<h2>Terjemah</h2><p class="note">Mod luar talian: mencari frasa jual beli yang paling hampir dengan ayat anda (Bahasa Melayu atau Mandarin).</p><textarea id="tx" placeholder="Contoh: boleh kurang harga" aria-label="Teks untuk diterjemah"></textarea><button class="btn" data-a="tr">Cari terjemahan</button><button class="btn" style="background:var(--vs);color:var(--ink)" data-a="mic" id="mic" hidden>🎤 Cakap (Bahasa Melayu)</button><div id="trres"></div>`},
+tetapan(){const row=(k,l,d)=>`<div class="row"><div><div>${l}</div><div class="note" style="margin:0">${d}</div></div><button class="sw" data-a="tog" data-k="${k}" aria-pressed="${S[k]}" aria-label="${l}"></button></div>`;return `<h2>Tetapan</h2>${row("py","Papar pinyin","Bantu sebut perkataan Mandarin sendiri")}${row("auto","Bunyi automatik","Main audio apabila skrin ditunjuk")}${row("big","Teks besar di skrin pelanggan","Mudah dibaca dari seberang kaunter")}<div class="row"><div><div>Kosongkan kegemaran</div></div><button class="chip" data-a="clr">Padam</button></div><p class="note" style="margin-top:14px">Prototaip: Pensyarah &amp; kumpulan boleh menambah frasa dan bahasa Inggeris pada versi seterusnya.</p>`}
+};
+function draw(){$("main").innerHTML=V[S.tab]();$("nav").innerHTML=[["frasa","💬","Frasa"],["harga","🧮","Harga"],["terjemah","🔤","Terjemah"],["tetapan","⚙️","Tetapan"]].map(t=>`<button data-a="tab" data-v="${t[0]}" ${S.tab==t[0]?'aria-current="page"':""}><span>${t[1]}</span>${t[2]}</button>`).join("");if(S.tab=="terjemah"&&(window.SpeechRecognition||window.webkitSpeechRecognition))$("mic").hidden=false;if(S.tab=="harga")upd()}
+function upd(){const t=parseFloat($("tot").value),p=parseFloat($("paid").value),r=$("res");if(isNaN(t)||t<0||t>9999){r.innerHTML="";S.cur={};return}
+S.cur.tot={zh:"一共是"+money(t)+"。",bm:"Semuanya "+rm(t)+"."};let h=`<div class="card"><div class="big">${rm(t)}</div><div class="zh">${money(t)}</div><div class="acts"><button data-a="cs" data-k="tot">🔊 Dengar</button><button data-a="cv" data-k="tot">📱 Tunjuk</button></div></div>`;
+if(!isNaN(p)&&p>=t){const b=p-t;S.cur.bal={zh:"收您"+money(p)+"，找您"+money(b)+"。",bm:"Terima "+rm(p)+", baki "+rm(b)+"."};h+=`<div class="card"><div class="note" style="margin:0">Baki</div><div class="big">${rm(b)}</div><div class="zh">找您${money(b)}</div><div class="acts"><button data-a="cs" data-k="bal">🔊 Dengar</button><button data-a="cv" data-k="bal">📱 Tunjuk</button></div></div>`}else if(!isNaN(p)){h+=`<p class="note">Wang pelanggan kurang RM${(t-p).toFixed(2)}.</p>`}
+r.innerHTML=h}
+function tr(txt){const q=txt.toLowerCase().trim();if(!q){$("trres").innerHTML="";return}const tk=q.split(/[^a-z0-9]+/).filter(w=>w.length>2);const cjk=[...q].filter(c=>/[\u4e00-\u9fff]/.test(c));const sc=P.map((p,i)=>{let s=0;const b=p[2].toLowerCase();tk.forEach(w=>{if(b.includes(w))s+=2});cjk.forEach(c=>{if(p[3].includes(c))s+=1});return[i,s]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+$("trres").innerHTML=sc.length?`<p class="note">Padanan terdekat:</p>`+sc.map(x=>card(x[0])).join(""):`<p class="note">Tiada padanan. Cuba kata kunci seperti harga, kurang, halal, bayar, kad atau tandas.</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=+b.dataset.i,v=b.dataset.v;
+if(a=="tab"){S.tab=v;draw()}
+else if(a=="role"){S.role=v;draw()}
+else if(a=="cat"){S.cat=v;draw()}
+else if(a=="fav"){const x=S.fav.indexOf(i);x<0?S.fav.push(i):S.fav.splice(x,1);sv();b.textContent=x<0?"★":"☆";if(S.cat[0]=="★"&&$("list"))$("list").innerHTML=list()}
+else if(a=="say")say(P[i][3]);
+else if(a=="show")show(P[i][3],P[i][4],P[i][2]);
+else if(a=="paid"){$("paid").value=v;upd()}
+else if(a=="cs")say(S.cur[b.dataset.k].zh);
+else if(a=="cv")show(S.cur[b.dataset.k].zh,"",S.cur[b.dataset.k].bm);
+else if(a=="tr")tr($("tx").value);
+else if(a=="tog"){S[b.dataset.k]=!S[b.dataset.k];sv();b.setAttribute("aria-pressed",S[b.dataset.k])}
+else if(a=="clr"){S.fav=[];sv();toast("Kegemaran dikosongkan")}
+else if(a=="osay")say($("ozh").textContent);
+else if(a=="oclose")$("ov").hidden=true;
+else if(a=="mic"){try{const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=new R();r.lang="ms-MY";r.onresult=ev=>{$("tx").value=ev.results[0][0].transcript;tr($("tx").value)};r.onerror=()=>toast("Mikrofon tidak tersedia");r.start();toast("Sedang mendengar…")}catch(x){toast("Mikrofon tidak tersedia")}}
+});
+document.addEventListener("input",e=>{if(e.target.id=="q"){S.q=e.target.value;$("list").innerHTML=list()}else if(e.target.id=="tot"||e.target.id=="paid")upd()});
+draw();
+</script>
+</body>
+</html>
