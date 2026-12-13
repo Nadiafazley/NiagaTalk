@@ -1,4 +1,3 @@
-# NiagaTalk
 
 NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga berkomunikasi dengan pelanggan berbahasa Mandarin. Aplikasi ini menyediakan frasa jual beli Bahasa Melayu-Mandarin, panduan sebutan pinyin, audio, paparan besar untuk pelanggan dan kiraan harga dalam Mandarin.
 
@@ -41,8 +40,8 @@ NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga be
 
 - HTML, CSS dan JavaScript tanpa framework.
 - Firebase Hosting.
-- Firebase Cloud Functions sebagai backend AI; kunci OpenAI disimpan menggunakan Firebase Secret Manager.
-- OpenAI Responses API untuk terjemahan.
+- Firebase AI Logic dengan Gemini Developer API untuk terjemahan AI.
+- Firebase App Check dengan reCAPTCHA Enterprise untuk melindungi panggilan AI pada aplikasi web.
 - Web Speech API untuk teks-ke-ucapan dan pengecaman suara.
 - Web App Manifest dan Service Worker untuk ciri PWA dan cache.
 
@@ -86,20 +85,18 @@ Folder `public` ialah direktori laman yang diterbitkan. `firebase.json` menetapk
    firebase login
    ```
 
-3. Simpan kunci API OpenAI menggunakan Firebase Secret Manager. Firebase CLI akan meminta nilainya secara interaktif; jangan masukkan kunci ke dalam fail kod atau Git:
+3. Aktifkan Gemini Developer API melalui Firebase Console: buka [AI Logic](https://console.firebase.google.com/project/niagatalk-uum/ailogic), pilih **Get started**, kemudian pilih **Gemini Developer API**. Pilihan ini menyediakan penggunaan percuma mengikut had kuota Google. Jangan aktifkan Cloud Functions atau tukar projek kepada Blaze untuk fungsi terjemahan ini.
 
-   ```bash
-   firebase functions:secrets:set OPENAI_API_KEY --project niagatalk-uum
-   ```
+4. Daftarkan aplikasi web dalam App Check dan pilih **reCAPTCHA Enterprise** sebagai penyedia. Tetapkan domain laman yang dibenarkan, kemudian masukkan site key yang diberi ke dalam `RECAPTCHA_ENTERPRISE_SITE_KEY` di `public/index.html` (gantikan teks `ISI_SITE_KEY_RECAPTCHA_ENTERPRISE`). Pastikan Firebase AI Logic menggunakan App Check. App Check diperlukan untuk panggilan AI pada web.
 
-4. Dari direktori projek, deploy backend dan laman:
+5. Deploy laman sahaja:
 
    ```bash
    firebase use
-   firebase deploy --only functions,hosting --project niagatalk-uum
+   firebase deploy --only hosting --project niagatalk-uum
    ```
 
-5. Selepas deploy berjaya, laman tersedia di [https://niagatalk-uum.web.app](https://niagatalk-uum.web.app). Cloud Functions memerlukan pelan Firebase Blaze. Penggunaan OpenAI API dibilkan berasingan; tetapkan had penggunaan/belanja untuk projek API OpenAI.
+6. Selepas deploy berjaya, laman tersedia di [https://niagatalk-uum.web.app](https://niagatalk-uum.web.app). Jika AI belum diaktifkan, semak konfigurasi AI Logic dan App Check/site key. Gemini Developer API mempunyai kuota percuma dan had penggunaan boleh berubah mengikut polisi Google.
 
 Buat perubahan aplikasi di dalam `public/` sebelum deploy. Jika aset cache berubah, kemas kini nama cache dalam `public/sw.js` supaya peranti mengambil versi baharu.
 
@@ -109,9 +106,6 @@ Buat perubahan aplikasi di dalam `public/` sebelum deploy. Jika aset cache berub
 .
 |-- .firebaserc             # Projek Firebase lalai
 |-- firebase.json           # Konfigurasi Firebase Hosting
-|-- functions/
-|   |-- index.js            # Endpoint AI dan arahan terjemahan
-|   `-- package.json        # Kebergantungan backend
 `-- public/
     |-- index.html          # Antara muka, gaya dan logik aplikasi
     |-- manifest.json       # Metadata PWA
@@ -124,4 +118,4 @@ Buat perubahan aplikasi di dalam `public/` sebelum deploy. Jika aset cache berub
 
 ## Nota skop
 
-Terjemahan prototaip menggunakan padanan frasa dan kata kunci, bukan perkhidmatan terjemahan automatik. Audio dan pengecaman suara bergantung pada ciri yang disediakan oleh pelayar dan peranti.
+Terjemahan pantas menggunakan padanan frasa dan kata kunci. Terjemahan ayat bebas menggunakan Gemini apabila AI Logic dan App Check telah disediakan. Audio dan pengecaman suara bergantung pada ciri yang disediakan oleh pelayar dan peranti.
