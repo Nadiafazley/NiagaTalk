@@ -28,6 +28,7 @@ NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga be
 
 - Cari dan tapis frasa mengikut kategori serta penutur (peniaga atau pelanggan).
 - Simpan frasa kegemaran pada peranti.
+- Terjemah ayat bebas Bahasa Melayu-Mandarin menggunakan AI, termasuk paparan pinyin.
 - Paparkan pinyin dan dengar sebutan Mandarin melalui teks-ke-ucapan pelayar.
 - Tunjukkan frasa dalam tulisan besar kepada pelanggan.
 - Kira sebutan jumlah belian dan baki dalam Ringgit Malaysia dan Mandarin.
@@ -40,6 +41,8 @@ NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga be
 
 - HTML, CSS dan JavaScript tanpa framework.
 - Firebase Hosting.
+- Firebase Cloud Functions sebagai backend AI; kunci OpenAI disimpan menggunakan Firebase Secret Manager.
+- OpenAI Responses API untuk terjemahan.
 - Web Speech API untuk teks-ke-ucapan dan pengecaman suara.
 - Web App Manifest dan Service Worker untuk ciri PWA dan cache.
 
@@ -50,7 +53,7 @@ NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga be
 3. Dalam **Frasa**, pilih kategori atau penutur, cari frasa, dan tekan ikon bintang untuk menyimpannya.
 4. Tekan **Dengar** untuk audio Mandarin atau **Tunjuk** untuk paparan besar kepada pelanggan.
 5. Dalam **Harga**, masukkan jumlah belian dan amaun bayaran untuk melihat jumlah serta baki.
-6. Dalam **Terjemah**, masukkan teks untuk mencari padanan. Benarkan akses mikrofon jika menggunakan input suara.
+6. Dalam **Terjemah**, cari padanan pantas atau tekan **Terjemah dengan AI** untuk terjemahan ayat bebas. Benarkan akses mikrofon jika menggunakan input suara.
 7. Dalam **Tetapan**, hidupkan atau matikan pinyin, audio automatik dan teks besar.
 
 Untuk memasang aplikasi, gunakan pilihan pemasangan pelayar. Pada iPhone atau iPad, pilih **Share/Kongsi > Add to Home Screen**.
@@ -83,14 +86,20 @@ Folder `public` ialah direktori laman yang diterbitkan. `firebase.json` menetapk
    firebase login
    ```
 
-3. Dari direktori projek, semak projek aktif dan deploy:
+3. Simpan kunci API OpenAI menggunakan Firebase Secret Manager. Firebase CLI akan meminta nilainya secara interaktif; jangan masukkan kunci ke dalam fail kod atau Git:
+
+   ```bash
+   firebase functions:secrets:set OPENAI_API_KEY --project niagatalk-uum
+   ```
+
+4. Dari direktori projek, deploy backend dan laman:
 
    ```bash
    firebase use
-   firebase deploy --only hosting --project niagatalk-uum
+   firebase deploy --only functions,hosting --project niagatalk-uum
    ```
 
-4. Selepas deploy berjaya, laman tersedia di [https://niagatalk-uum.web.app](https://niagatalk-uum.web.app).
+5. Selepas deploy berjaya, laman tersedia di [https://niagatalk-uum.web.app](https://niagatalk-uum.web.app). Cloud Functions memerlukan pelan Firebase Blaze. Penggunaan OpenAI API dibilkan berasingan; tetapkan had penggunaan/belanja untuk projek API OpenAI.
 
 Buat perubahan aplikasi di dalam `public/` sebelum deploy. Jika aset cache berubah, kemas kini nama cache dalam `public/sw.js` supaya peranti mengambil versi baharu.
 
@@ -100,6 +109,9 @@ Buat perubahan aplikasi di dalam `public/` sebelum deploy. Jika aset cache berub
 .
 |-- .firebaserc             # Projek Firebase lalai
 |-- firebase.json           # Konfigurasi Firebase Hosting
+|-- functions/
+|   |-- index.js            # Endpoint AI dan arahan terjemahan
+|   `-- package.json        # Kebergantungan backend
 `-- public/
     |-- index.html          # Antara muka, gaya dan logik aplikasi
     |-- manifest.json       # Metadata PWA
