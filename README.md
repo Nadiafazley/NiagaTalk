@@ -1,3 +1,4 @@
+# NiagaTalk
 
 NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga berkomunikasi dengan pelanggan berbahasa Mandarin. Aplikasi ini menyediakan frasa jual beli Bahasa Melayu-Mandarin, panduan sebutan pinyin, audio, paparan besar untuk pelanggan dan kiraan harga dalam Mandarin.
 
@@ -28,6 +29,8 @@ NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga be
 - Cari dan tapis frasa mengikut kategori serta penutur (peniaga atau pelanggan).
 - Simpan frasa kegemaran pada peranti.
 - Terjemah ayat bebas Bahasa Melayu-Mandarin menggunakan AI, termasuk paparan pinyin.
+- Jika teks daripada mikrofon tiada padanan frasa, AI terus cuba menterjemahkannya.
+- Simpan terjemahan AI sebagai frasa, kemudian tandakan ☆ untuk memasukkannya ke Kegemaran.
 - Paparkan pinyin dan dengar sebutan Mandarin melalui teks-ke-ucapan pelayar.
 - Tunjukkan frasa dalam tulisan besar kepada pelanggan.
 - Kira sebutan jumlah belian dan baki dalam Ringgit Malaysia dan Mandarin.
@@ -52,8 +55,9 @@ NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga be
 3. Dalam **Frasa**, pilih kategori atau penutur, cari frasa, dan tekan ikon bintang untuk menyimpannya.
 4. Tekan **Dengar** untuk audio Mandarin atau **Tunjuk** untuk paparan besar kepada pelanggan.
 5. Dalam **Harga**, masukkan jumlah belian dan amaun bayaran untuk melihat jumlah serta baki.
-6. Dalam **Terjemah**, cari padanan pantas atau tekan **Terjemah dengan AI** untuk terjemahan ayat bebas. Benarkan akses mikrofon jika menggunakan input suara.
-7. Dalam **Tetapan**, hidupkan atau matikan pinyin, audio automatik dan teks besar.
+6. Dalam **Terjemah**, taip ayat atau benarkan mikrofon. NiagaTalk mencari padanan frasa; jika input suara tiada padanan, AI akan menterjemahkannya secara automatik. Untuk teks yang ditaip, tekan **Terjemah dengan AI**.
+7. Pada kad terjemahan AI, tekan **Tambah ke Frasa** untuk menyimpan ayat. Kad itu muncul dalam kategori **AI** pada tab **Frasa**; tekan ☆ untuk menambahkannya ke **Kegemaran**.
+8. Dalam **Tetapan**, hidupkan atau matikan pinyin, audio automatik dan teks besar.
 
 Untuk memasang aplikasi, gunakan pilihan pemasangan pelayar. Pada iPhone atau iPad, pilih **Share/Kongsi > Add to Home Screen**.
 
@@ -87,7 +91,7 @@ Folder `public` ialah direktori laman yang diterbitkan. `firebase.json` menetapk
 
 3. Aktifkan Gemini Developer API melalui Firebase Console: buka [AI Logic](https://console.firebase.google.com/project/niagatalk-uum/ailogic), pilih **Get started**, kemudian pilih **Gemini Developer API**. Pilihan ini menyediakan penggunaan percuma mengikut had kuota Google. Jangan aktifkan Cloud Functions atau tukar projek kepada Blaze untuk fungsi terjemahan ini.
 
-4. Daftarkan aplikasi web dalam App Check dan pilih **reCAPTCHA Enterprise** sebagai penyedia. Tetapkan domain laman yang dibenarkan, kemudian masukkan site key yang diberi ke dalam `RECAPTCHA_ENTERPRISE_SITE_KEY` di `public/index.html` (gantikan teks `ISI_SITE_KEY_RECAPTCHA_ENTERPRISE`). Pastikan Firebase AI Logic menggunakan App Check. App Check diperlukan untuk panggilan AI pada web.
+4. Untuk projek `niagatalk-uum`, aplikasi web sudah didaftarkan dalam App Check dengan penyedia reCAPTCHA Enterprise dan domain Hosting yang dibenarkan. Jika menggunakan projek Firebase lain, cipta site key web untuk domain laman itu, daftarkan penyedia tersebut dalam App Check, dan kemas kini `RECAPTCHA_ENTERPRISE_SITE_KEY` dalam `public/index.html`.
 
 5. Deploy laman sahaja:
 
@@ -118,4 +122,4 @@ Buat perubahan aplikasi di dalam `public/` sebelum deploy. Jika aset cache berub
 
 ## Nota skop
 
-Terjemahan pantas menggunakan padanan frasa dan kata kunci. Terjemahan ayat bebas menggunakan Gemini apabila AI Logic dan App Check telah disediakan. Audio dan pengecaman suara bergantung pada ciri yang disediakan oleh pelayar dan peranti.
+Terjemahan pantas menggunakan padanan frasa dan kata kunci. Input suara yang tiada padanan dihantar kepada Gemini untuk terjemahan; teks yang ditaip boleh dihantar melalui butang **Terjemah dengan AI**. Frasa AI yang ditambah dan Kegemaran disimpan dalam local storage pada pelayar/peranti yang digunakan sahaja, bukan pangkalan data awan dan tidak dikongsi atau diselaraskan dengan peranti lain. Audio dan pengecaman suara bergantung pada ciri yang disediakan oleh pelayar dan peranti.
