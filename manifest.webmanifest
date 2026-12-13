@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "NiagaTalk â€” Bantuan Komunikasi Peniaga",
+  "short_name": "NiagaTalk",
+  "description": "Frasa jual beli Melayuâ€“Mandarin, kalkulator harga dan bantuan terjemahan suara.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f0ff",
+  "theme_color": "#5b3fd0",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
+
