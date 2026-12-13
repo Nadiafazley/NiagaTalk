@@ -1,0 +1,16 @@
+{
+  "name": "niagatalk-functions",
+  "description": "Backend functions for NiagaTalk",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "lint": "node --check index.js"
+  },
+  "dependencies": {
+    "firebase-functions": "^6.4.0",
+    "openai": "^6.0.0"
+  }
+}
