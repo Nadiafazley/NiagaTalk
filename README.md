@@ -21,7 +21,6 @@ NiagaTalk ialah prototaip aplikasi web progresif (PWA) untuk membantu peniaga be
 ## Pautan
 
 - **Aplikasi langsung:** [https://niagatalk-uum.web.app](https://niagatalk-uum.web.app)
-- **Repositori GitHub:** [https://github.com/Nadiafazley/NiagaTalk](https://github.com/Nadiafazley/NiagaTalk)
 - **Firebase Console:** [Projek niagatalk-uum](https://console.firebase.google.com/project/niagatalk-uum/overview)
 
 ## Fungsi utama
