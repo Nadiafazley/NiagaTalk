@@ -1,11 +1,24 @@
-﻿{
-    "hosting":  {
-                    "public":  "public",
-                    "ignore":  [
-                                   "firebase.json",
-                                   "**/.*",
-                                   "**/node_modules/**"
-                               ],
-                    "site":  "niagatalk-uum"
-                }
+{
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22"
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "site": "niagatalk-uum",
+    "rewrites": [
+      {
+        "source": "/api/translate",
+        "function": {
+          "functionId": "translateWithAI",
+          "region": "asia-southeast1"
+        }
+      }
+    ]
+  }
 }
