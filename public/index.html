@@ -5,7 +5,7 @@
   Teknologi: HTML, CSS, JavaScript (satu fail, tiada pelayan atau pemasangan)
 
   Struktur kod:
-  1. <style>   : reka bentuk antara muka (token warna, tema gelap, kad, navigasi)
+  1. <style>   : reka bentuk antara muka (token warna, kad, navigasi)
   2. const P   : pangkalan frasa [kategori, penutur, BM, Mandarin, pinyin]
   3. nz/money  : algoritma menukar nombor dan harga RM kepada teks Mandarin
   4. say()     : teks-ke-ucapan (Web Speech API, zh-CN)
@@ -20,11 +20,17 @@
 <meta charset="utf-8">
 <title>NiagaTalk – Prototaip</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06756f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NiagaTalk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f0ff;--card:#fff;--ink:#241a3d;--mute:#6d6488;--v:#5b3fd0;--vs:#ebe5ff;--lamp:#f2a93b;--line:#e3dcf7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15102a;--card:#211a3d;--ink:#efeaff;--mute:#a69fc4;--v:#8f78ff;--vs:#302756;--line:#362d5c}}
-:root[data-theme="dark"]{--bg:#15102a;--card:#211a3d;--ink:#efeaff;--mute:#a69fc4;--v:#8f78ff;--vs:#302756;--line:#362d5c}
+:root{color-scheme:light;--bg:#f1faf8;--card:#fff;--ink:#0b2545;--mute:#4d6a73;--v:#06756f;--on:#fff;--vs:#dff3ef;--lamp:#f7941d;--line:#c9e4df;--err:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;display:grid;place-items:center}
@@ -34,15 +40,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .app{width:100%;height:100%;max-width:420px;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
 @media(min-width:600px){.app{height:min(820px,94vh);border-radius:36px;border:8px solid var(--ink)}}
 header{padding:14px 18px 0}
+.brandrow{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;flex:none}
 .brand{font:800 26px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.5px}
 .brand i{font-style:normal;color:var(--v)}
 .sub{color:var(--mute);font-size:13px;margin:4px 0 12px}
-.awning{height:12px;background:repeating-linear-gradient(90deg,var(--v) 0 22px,var(--lamp) 22px 44px);border-radius:0 0 12px 12px}
+.awning{height:12px;background:repeating-linear-gradient(90deg,var(--lamp) 0 22px,var(--card) 22px 44px);border-radius:0 0 12px 12px;box-shadow:0 1px 0 var(--line)}
 main{flex:1;overflow:auto;padding:14px 16px 16px}
 h2{font:800 20px "Bricolage Grotesque",sans-serif;margin:0 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-size:14px}
-.chip[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
+.chip[aria-pressed=true]{background:var(--v);border-color:var(--v);color:var(--on)}
 .seg{display:flex;background:var(--vs);border-radius:12px;padding:3px;margin-bottom:10px}
 .seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0002}
@@ -59,7 +66,7 @@ label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .bm{color:var(--mute);margin-top:6px}
 .acts{display:flex;gap:8px;margin-top:12px}
 .acts button,.btn{flex:1;border:0;border-radius:12px;padding:10px;background:var(--vs);font-weight:600}
-.btn{background:var(--v);color:#fff;width:100%;padding:13px;margin-bottom:10px}
+.btn{background:var(--v);color:var(--on);width:100%;padding:13px;margin-bottom:10px}
 .big{font:800 40px "Bricolage Grotesque",sans-serif}
 nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 6px calc(6px)}
 nav button{flex:1;border:0;background:none;padding:6px 0;font-size:12px;color:var(--mute);border-radius:12px}
@@ -70,13 +77,23 @@ nav button[aria-current=page]{color:var(--v);font-weight:600;background:var(--vs
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .sw[aria-pressed=true]{background:var(--v)}
 .sw[aria-pressed=true]::after{left:21px}
-.ov{position:absolute;inset:0;background:var(--v);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:28px;z-index:5;text-align:center}
+.ov{position:absolute;inset:0;background:#0b2545;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:28px;z-index:5;text-align:center}
 .ov[hidden]{display:none}
 .ov .zh{font-size:44px}.ov.lg .zh{font-size:60px}
-.ov .py{color:#ffe3b0;font-size:18px;margin-top:10px}
-.ov .bm{color:#e6defc;font-size:18px;margin-top:18px}
-.ov .acts{margin-top:30px}.ov .acts button{background:#fff;color:#241a3d}
+.ov .py{color:#ffc46b;font-size:18px;margin-top:10px}
+.ov .bm{color:#cfe8e4;font-size:18px;margin-top:18px}
+.ov .acts{margin-top:30px}.ov .acts button{background:#fff;color:#0b2545}
 .toast{position:absolute;left:16px;right:16px;bottom:80px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;z-index:9}
+.micwrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:2px 0 14px}
+.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--v);color:var(--on);display:grid;place-items:center;position:relative;box-shadow:0 6px 16px #0b254533}
+.mic svg{width:34px;height:34px;fill:currentColor}
+.mic.on{background:#e5484d;color:#fff}
+.mic.on::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #e5484d;opacity:.6;animation:pulse 1.2s ease-out infinite}
+.mic[disabled]{opacity:.45;cursor:not-allowed}
+@keyframes pulse{from{transform:scale(.85);opacity:.7}to{transform:scale(1.25);opacity:0}}
+.micst{font-size:14px;text-align:center;min-height:20px;color:var(--mute);max-width:330px}
+.micst.live{color:var(--ink);font-weight:600}.micst.err{color:var(--err)}.micst.ok{color:var(--v);font-weight:600}
+@media(prefers-reduced-motion:reduce){.mic.on::after{animation:none}}
 .note{font-size:13px;color:var(--mute);margin:4px 0 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -84,7 +101,7 @@ nav button[aria-current=page]{color:var(--v);font-weight:600;background:var(--vs
 <body>
 <div class="app">
   <header>
-    <div class="brand">Niaga<i>Talk</i></div>
+    <div class="brandrow"><img class="logo" src="logo.png" alt="Logo NiagaTalk" width="44" height="44"><div class="brand">Niaga<i>Talk</i></div></div>
     <div class="sub">Bantuan komunikasi peniaga Changlun &amp; UUM dengan pelanggan Mandarin</div>
     <div class="awning"></div>
   </header>
@@ -120,7 +137,7 @@ const P=[
 ["Lain","p","Baju siap dibasuh esok petang.","衣服明天下午洗好。","yīfu míngtiān xiàwǔ xǐ hǎo."]
 ];
 const CATS=["Semua","★ Kegemaran","Harga","Pesan","Halal","Bayar","Lain"];
-const S={tab:"frasa",cat:"Semua",role:"all",q:"",fav:[],py:true,auto:false,big:false,res:null,cur:{}};
+const S={vl:"ms-MY",tab:"frasa",cat:"Semua",role:"all",q:"",fav:[],py:true,auto:false,big:false,res:null,cur:{}};
 try{const s=JSON.parse(localStorage.getItem("nt")||"{}");Object.assign(S,s)}catch(e){}
 const sv=()=>{try{localStorage.setItem("nt",JSON.stringify({fav:S.fav,py:S.py,auto:S.auto,big:S.big}))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -137,16 +154,70 @@ function list(){const q=S.q.toLowerCase();const r=P.map((p,i)=>i).filter(i=>{con
 const V={
 frasa(){return `<div class="seg" role="group" aria-label="Penutur">${[["all","Semua"],["p","Saya peniaga"],["c","Pelanggan"]].map(r=>`<button data-a="role" data-v="${r[0]}" aria-pressed="${S.role==r[0]}">${r[1]}</button>`).join("")}</div><input type="search" id="q" placeholder="Cari frasa…" value="${S.q}" aria-label="Cari frasa"><div class="chips">${CATS.map(c=>`<button class="chip" data-a="cat" data-v="${c}" aria-pressed="${S.cat==c}">${c}</button>`).join("")}</div><div id="list">${list()}</div>`},
 harga(){return `<h2>Kira harga</h2><p class="note">Taip jumlah, terus dapat sebutan Mandarin untuk ditunjuk atau didengar pelanggan.</p><label for="tot">Jumlah belian (RM)</label><input type="number" id="tot" inputmode="decimal" step="0.05" min="0" max="9999" placeholder="3.50"><label for="paid">Pelanggan bagi (RM)</label><input type="number" id="paid" inputmode="decimal" step="0.05" min="0" placeholder="10"><div class="chips">${[1,5,10,20,50,100].map(v=>`<button class="chip" data-a="paid" data-v="${v}">RM${v}</button>`).join("")}</div><div id="res"></div>`},
-terjemah(){return `<h2>Terjemah</h2><p class="note">Mod luar talian: mencari frasa jual beli yang paling hampir dengan ayat anda (Bahasa Melayu atau Mandarin).</p><textarea id="tx" placeholder="Contoh: boleh kurang harga" aria-label="Teks untuk diterjemah"></textarea><button class="btn" data-a="tr">Cari terjemahan</button><button class="btn" style="background:var(--vs);color:var(--ink)" data-a="mic" id="mic" hidden>🎤 Cakap (Bahasa Melayu)</button><p class="note">Benarkan akses mikrofon apabila Chrome memintanya. Pengecaman suara memerlukan sambungan internet.</p><div id="trres"></div>`},
+terjemah(){return `<h2>Terjemah</h2><p class="note">Taip atau cakap. Sistem mencari frasa jual beli yang paling hampir dengan ayat anda.</p><div class="seg" role="group" aria-label="Bahasa suara"><button data-a="vl" data-v="ms-MY" aria-pressed="${S.vl=="ms-MY"}">Bahasa Melayu</button><button data-a="vl" data-v="zh-CN" aria-pressed="${S.vl=="zh-CN"}">中文 (Mandarin)</button></div><textarea id="tx" placeholder="Contoh: boleh kurang harga" aria-label="Teks untuk diterjemah"></textarea><div class="micwrap"><button class="mic" id="mic" data-a="mic" aria-pressed="false" aria-label="Mulakan atau hentikan rakaman suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button><div class="micst" id="micst" aria-live="polite">Tekan mikrofon dan mula bercakap</div></div><button class="btn" data-a="tr">Cari terjemahan</button><p class="note">Petua: jika mikrofon di atas tidak berfungsi, tekan ikon mikrofon pada papan kekunci telefon untuk menaip dengan suara. Hasilnya dicari secara automatik.</p><div id="trres"></div>`},
 tetapan(){const row=(k,l,d)=>`<div class="row"><div><div>${l}</div><div class="note" style="margin:0">${d}</div></div><button class="sw" data-a="tog" data-k="${k}" aria-pressed="${S[k]}" aria-label="${l}"></button></div>`;return `<h2>Tetapan</h2>${row("py","Papar pinyin","Bantu sebut perkataan Mandarin sendiri")}${row("auto","Bunyi automatik","Main audio apabila skrin ditunjuk")}${row("big","Teks besar di skrin pelanggan","Mudah dibaca dari seberang kaunter")}<div class="row"><div><div>Kosongkan kegemaran</div></div><button class="chip" data-a="clr">Padam</button></div><p class="note" style="margin-top:14px">Prototaip: Pensyarah &amp; kumpulan boleh menambah frasa dan bahasa Inggeris pada versi seterusnya.</p>`}
 };
-function draw(){$("main").innerHTML=V[S.tab]();$("nav").innerHTML=[["frasa","💬","Frasa"],["harga","🧮","Harga"],["terjemah","🔤","Terjemah"],["tetapan","⚙️","Tetapan"]].map(t=>`<button data-a="tab" data-v="${t[0]}" ${S.tab==t[0]?'aria-current="page"':""}><span>${t[1]}</span>${t[2]}</button>`).join("");if(S.tab=="terjemah"&&(window.SpeechRecognition||window.webkitSpeechRecognition))$("mic").hidden=false;if(S.tab=="harga")upd()}
+function draw(){try{if(REC)REC.abort()}catch(e){}REC=null;$("main").innerHTML=V[S.tab]();$("nav").innerHTML=[["frasa","💬","Frasa"],["harga","🧮","Harga"],["terjemah","🔤","Terjemah"],["tetapan","⚙️","Tetapan"]].map(t=>`<button data-a="tab" data-v="${t[0]}" ${S.tab==t[0]?'aria-current="page"':""}><span>${t[1]}</span>${t[2]}</button>`).join("");if(S.tab=="terjemah")initMic();if(S.tab=="harga")upd()}
 function upd(){const t=parseFloat($("tot").value),p=parseFloat($("paid").value),r=$("res");if(isNaN(t)||t<0||t>9999){r.innerHTML="";S.cur={};return}
 S.cur.tot={zh:"一共是"+money(t)+"。",bm:"Semuanya "+rm(t)+"."};let h=`<div class="card"><div class="big">${rm(t)}</div><div class="zh">${money(t)}</div><div class="acts"><button data-a="cs" data-k="tot">🔊 Dengar</button><button data-a="cv" data-k="tot">📱 Tunjuk</button></div></div>`;
 if(!isNaN(p)&&p>=t){const b=p-t;S.cur.bal={zh:"收您"+money(p)+"，找您"+money(b)+"。",bm:"Terima "+rm(p)+", baki "+rm(b)+"."};h+=`<div class="card"><div class="note" style="margin:0">Baki</div><div class="big">${rm(b)}</div><div class="zh">找您${money(b)}</div><div class="acts"><button data-a="cs" data-k="bal">🔊 Dengar</button><button data-a="cv" data-k="bal">📱 Tunjuk</button></div></div>`}else if(!isNaN(p)){h+=`<p class="note">Wang pelanggan kurang RM${(t-p).toFixed(2)}.</p>`}
 r.innerHTML=h}
-function tr(txt){const q=txt.toLowerCase().trim();if(!q){$("trres").innerHTML="";return}const tk=q.split(/[^a-z0-9]+/).filter(w=>w.length>2);const cjk=[...q].filter(c=>/[\u4e00-\u9fff]/.test(c));const sc=P.map((p,i)=>{let s=0;const b=p[2].toLowerCase();tk.forEach(w=>{if(b.includes(w))s+=2});cjk.forEach(c=>{if(p[3].includes(c))s+=1});return[i,s]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
-$("trres").innerHTML=sc.length?`<p class="note">Padanan terdekat:</p>`+sc.map(x=>card(x[0])).join(""):`<p class="note">Tiada padanan. Cuba kata kunci seperti harga, kurang, halal, bayar, kad atau tandas.</p>`}
+// ---------- Padanan terjemah (NLP asas) ----------
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\u4e00-\u9fff ]+/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set("saya ini itu yang dan atau dengan untuk di ke dari tolong the a is it i you to of please".split(" "));
+const LOW=new Set("boleh mahu nak guna ada lagi sila".split(" "));
+const ZSTOP=new Set([..."的了吗是我你您这个，。？！ "]);
+// sinonim dan kata Inggeris biasa, dipetakan kepada kata kunci dalam frasa
+const SYN={murah:"kurang harga",mahal:"kurang harga",tawar:"kurang harga",kurangkan:"kurang",diskaun:"diskaun",potongan:"diskaun",berapa:"harga",price:"harga",cost:"harga",discount:"diskaun",cheaper:"kurang",cheap:"kurang",duit:"tunai bayar",cash:"tunai",card:"kad",qr:"qr kad",pay:"bayar",payment:"bayar",bayaran:"bayar",change:"baki",toilet:"tandas",restroom:"tandas",tapau:"bungkus",takeaway:"bungkus",spicy:"pedas",pedas:"pedas",pork:"babi",nut:"kacang",nuts:"kacang",peanut:"kacang",allergy:"alah",allergic:"alah",alahan:"alah",wait:"tunggu",size:"saiz",other:"lain",thanks:"terima kasih",thank:"terima kasih",want:"mahu",nak:"mahu",order:"mahu"};
+function match(txt){
+  const q=norm(txt);if(!q)return[];
+  const toks=[...new Set(q.split(" ").filter(w=>/[a-z0-9]/.test(w)&&w.length>2&&!STOP.has(w)))];
+  const ext=new Set(toks);toks.forEach(w=>{if(SYN[w])SYN[w].split(" ").forEach(x=>ext.add(x))});
+  const cjk=[...q].filter(c=>/[\u4e00-\u9fff]/.test(c));
+  const bi=new Set();for(let i=0;i<cjk.length-1;i++)bi.add(cjk[i]+cjk[i+1]);
+  return P.map((p,i)=>{
+    const W=norm(p[2]).split(" ");let s=0;
+    ext.forEach(w=>{if(W.includes(w))s+=LOW.has(w)?1:3;else if(W.some(x=>x.length>=4&&w.length>=4&&(x.startsWith(w)||w.startsWith(x))))s+=LOW.has(w)?1:2});
+    cjk.forEach(c=>{if(!ZSTOP.has(c)&&p[3].includes(c))s+=1});
+    bi.forEach(b=>{if(p[3].includes(b))s+=3});
+    return[i,s]}).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,3);
+}
+function tr(txt){const r=$("trres");if(!r)return[];const sc=match(txt||"");
+ if(!(txt||"").trim()){r.innerHTML="";return[]}
+ r.innerHTML=sc.length?`<p class="note">Padanan terdekat:</p>`+sc.map(x=>card(x[0])).join(""):`<p class="note">Tiada padanan. Cuba kata kunci seperti harga, kurang, halal, bayar, kad atau tandas.</p>`;
+ return sc}
+// ---------- Mikrofon (pengecaman suara) ----------
+let REC=null;
+const SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function micUI(t,cls){const e=$("micst");if(e){e.textContent=t;e.className="micst "+(cls||"")}const b=$("mic");if(b){const on=cls==="live";b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}}
+function initMic(){if(!SR()){const b=$("mic");if(b)b.disabled=true;micUI("Pelayar ini tidak menyokong pengecaman suara. Gunakan Chrome, atau taip ayat anda (atau guna mikrofon papan kekunci).","err")}else if(!window.isSecureContext){micUI("Mikrofon hanya berfungsi melalui HTTPS atau localhost.","err")}}
+const MICERR={"not-allowed":"Akses mikrofon ditolak. Ketik ikon kunci di sebelah alamat laman, benarkan Mikrofon, kemudian muat semula.","service-not-allowed":"Pengecaman suara disekat oleh pelayar atau peranti. Cuba buka dalam Chrome.","audio-capture":"Mikrofon tidak dikesan. Semak mikrofon telefon dan cuba lagi.","no-speech":"Tiada suara dikesan. Dekatkan mikrofon dan cuba lagi.","network":"Pengecaman suara memerlukan sambungan internet.","language-not-supported":"Bahasa ini tidak disokong pada peranti anda. Cuba bahasa lain."};
+async function startMic(){
+  const R=SR();
+  if(!R||!window.isSecureContext){initMic();return}
+  if(REC){try{REC.stop()}catch(e){}return}   // tekan sekali lagi untuk berhenti
+  try{if(navigator.permissions&&navigator.permissions.query){const st=await Promise.race([navigator.permissions.query({name:"microphone"}),new Promise(res=>setTimeout(()=>res({state:"unknown"}),500))]);if(st.state==="denied"){micUI(MICERR["not-allowed"],"err");return}}}catch(e){}
+  let r;try{r=new R()}catch(e){micUI("Tidak dapat memulakan mikrofon.","err");return}
+  REC=r;let heard=false,failed=false,done=false;
+  r.lang=S.vl;r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
+  r.onstart=()=>{$("tx").value="";$("trres").innerHTML="";micUI(S.vl=="zh-CN"?"Sedang mendengar… sila bercakap dalam bahasa Mandarin":"Sedang mendengar… sila bercakap dalam bahasa Melayu","live");try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
+  r.onspeechend=()=>{if(!done)micUI("Memproses…","")};
+  r.onresult=ev=>{
+    let t="",fin=false,last=null;
+    for(let i=0;i<ev.results.length;i++){t+=ev.results[i][0].transcript;if(ev.results[i].isFinal){fin=true;last=ev.results[i]}}
+    t=t.trim();heard=true;$("tx").value=t;
+    if(fin&&last){done=true;
+      // pilih alternatif yang paling sepadan dengan frasa
+      let best=t,bs=-1;for(let k=0;k<last.length;k++){const alt=last[k].transcript.trim();const m=match(alt);const sc=m.length?m[0][1]:0;if(sc>bs){bs=sc;best=alt}}
+      $("tx").value=best;const res=tr(best);
+      micUI("Didengar: “"+best+"”",res.length?"ok":"");
+      if(res.length&&S.auto)say(P[res[0][0]][3]);
+    }else tr(t);
+  };
+  r.onerror=ev=>{failed=true;if(ev.error==="aborted")return;micUI(MICERR[ev.error]||("Ralat mikrofon: "+ev.error),"err")};
+  r.onend=()=>{REC=null;const b=$("mic");if(b){b.classList.remove("on");b.setAttribute("aria-pressed","false")}if(!heard&&!failed)micUI("Tiada suara dikesan. Tekan mikrofon dan cuba lagi.","err");else if(heard&&$("micst")&&$("micst").classList.contains("live"))micUI("Selesai. Tekan mikrofon untuk cuba lagi.","")};
+  try{r.start()}catch(e){REC=null;micUI("Tidak dapat memulakan mikrofon: "+(e.message||e.name),"err")}
+}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=+b.dataset.i,v=b.dataset.v;
 if(a=="tab"){S.tab=v;draw()}
 else if(a=="role"){S.role=v;draw()}
@@ -162,40 +233,12 @@ else if(a=="tog"){S[b.dataset.k]=!S[b.dataset.k];sv();b.setAttribute("aria-press
 else if(a=="clr"){S.fav=[];sv();toast("Kegemaran dikosongkan")}
 else if(a=="osay")say($("ozh").textContent);
 else if(a=="oclose")$("ov").hidden=true;
-else if(a=="mic"){
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){toast("Pelayar ini tidak menyokong pengecaman suara. Cuba Google Chrome.");return}
-  if(!window.isSecureContext){toast("Untuk guna mikrofon, buka aplikasi melalui localhost atau HTTPS.");return}
-  try{
-    const r=new R();
-    r.lang="ms-MY";
-    r.continuous=false;
-    r.interimResults=false;
-    r.onstart=()=>toast("Sedang mendengar… Sila bercakap dalam Bahasa Melayu.");
-    r.onresult=ev=>{
-      const text=ev.results[0][0].transcript;
-      $("tx").value=text;
-      tr(text);
-      toast("Suara berjaya ditukar kepada teks.");
-    };
-    r.onerror=ev=>{
-      const errors={
-        "not-allowed":"Akses mikrofon ditolak. Klik ikon di kiri alamat laman dan benarkan Microphone.",
-        "service-not-allowed":"Perkhidmatan pengecaman suara disekat oleh pelayar.",
-        "audio-capture":"Mikrofon tidak dikesan. Pastikan mikrofon disambungkan dan berfungsi.",
-        "no-speech":"Tiada suara dikesan. Cuba bercakap lebih dekat dengan mikrofon.",
-        "network":"Sambungan internet diperlukan untuk pengecaman suara Chrome.",
-        "aborted":"Rakaman suara dihentikan. Cuba sekali lagi."
-      };
-      toast(errors[ev.error]||("Ralat mikrofon: "+ev.error));
-    };
-    r.onend=()=>{};
-    r.start();
-  }catch(err){toast("Tidak dapat memulakan mikrofon: "+(err.message||err.name))}
-}
+else if(a=="mic")startMic();
+else if(a=="vl"){S.vl=v;document.querySelectorAll("[data-a=vl]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==v));micUI("Tekan mikrofon dan mula bercakap","")}
 });
-document.addEventListener("input",e=>{if(e.target.id=="q"){S.q=e.target.value;$("list").innerHTML=list()}else if(e.target.id=="tot"||e.target.id=="paid")upd()});
+document.addEventListener("input",e=>{if(e.target.id=="q"){S.q=e.target.value;$("list").innerHTML=list()}else if(e.target.id=="tot"||e.target.id=="paid")upd();else if(e.target.id=="tx")tr(e.target.value)});
 draw();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
 </html>
