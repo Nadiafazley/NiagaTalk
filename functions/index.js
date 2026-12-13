@@ -90,11 +90,12 @@ exports.translateWithAI = onRequest(
               additionalProperties: false,
               properties: {
                 sourceLanguage: { type: "string", enum: ["ms", "zh", "other"] },
+                targetLanguage: { type: "string", enum: ["ms", "zh"] },
                 translation: { type: "string" },
                 pinyin: { type: "string" },
                 note: { type: "string" },
               },
-              required: ["sourceLanguage", "translation", "pinyin", "note"],
+              required: ["sourceLanguage", "targetLanguage", "translation", "pinyin", "note"],
             },
           },
         },
@@ -112,6 +113,7 @@ exports.translateWithAI = onRequest(
 
       return res.status(200).json({
         sourceLanguage: result.sourceLanguage,
+        targetLanguage: result.targetLanguage,
         translation: result.translation.trim(),
         pinyin: typeof result.pinyin === "string" ? result.pinyin.trim() : "",
         note: typeof result.note === "string" ? result.note.trim() : "",
