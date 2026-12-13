@@ -1,5 +1,4 @@
-// Service worker NiagaTalk: rangkaian dahulu, simpanan (cache) sebagai sandaran luar talian.
-const CACHE = "niagatalk-v4";
+const CACHE = "niagatalk-v5";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./logo.png"];
 
 self.addEventListener("install", e => {
