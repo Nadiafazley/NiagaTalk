@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <!--
   NiagaTalk - Prototaip bantuan komunikasi jual beli (Melayu - Mandarin)
   SBLKK4013 Computational Linguistics | Tugasan 2
@@ -117,10 +118,10 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
 import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js";
 const firebaseConfig={apiKey:"AIzaSyDqlNaT-H6u3ukKDJSVcqi0SCmFkAdD228",authDomain:"niagatalk-uum.firebaseapp.com",projectId:"niagatalk-uum",storageBucket:"niagatalk-uum.firebasestorage.app",messagingSenderId:"264986426257",appId:"1:264986426257:web:f40b28e7cfbafb8d3e7830"};
 const app=initializeApp(firebaseConfig);
-// Masukkan site key reCAPTCHA Enterprise selepas App Check didaftarkan dalam Firebase Console.
-const RECAPTCHA_ENTERPRISE_SITE_KEY="ISI_SITE_KEY_RECAPTCHA_ENTERPRISE";
+// Public reCAPTCHA Enterprise site key registered for Firebase App Check.
+const RECAPTCHA_ENTERPRISE_SITE_KEY="6LdzY0YuAAAAAFQR_dNQyjieWp0me0xqf7ernGq1";
 let aiModel=null;
-if(RECAPTCHA_ENTERPRISE_SITE_KEY!=="ISI_SITE_KEY_RECAPTCHA_ENTERPRISE"){
+if(RECAPTCHA_ENTERPRISE_SITE_KEY){
   initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),isTokenAutoRefreshEnabled:true});
   aiModel=getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{model:"gemini-3.5-flash-lite",generationConfig:{responseMimeType:"application/json",responseSchema:Schema.object({properties:{sourceLanguage:Schema.enumString({enum:["ms","zh","other"]}),targetLanguage:Schema.enumString({enum:["ms","zh"]}),translation:Schema.string(),pinyin:Schema.string(),note:Schema.string()}})}});
 }
